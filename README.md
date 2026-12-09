@@ -1,5 +1,7 @@
 # betterpixdecor
 
+![betterpixdecor rounded borders on frameless CSD and SSD windows](docs/screenshot.png)
+
 An enhanced fork of [soreau/pixdecor](https://github.com/soreau/pixdecor) for **Wayfire 0.11** — a drop-in replacement that fixes rounded-corner border clipping, shadow clipping, and adds an **`always_border`** option so frameless CSD windows (Firefox, Chromium, Electron, GTK4) get crisp continuous rounded borders and centered shadows without forcing server-side titlebars.
 
 ## What's Improved Over Upstream `pixdecor`
