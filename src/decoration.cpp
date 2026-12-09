@@ -32,6 +32,7 @@ class wayfire_pixdecor : public wf::plugin_interface_t
     wf::option_wrapper_t<int> title_text_align{"pixdecor/title_text_align"};
     wf::option_wrapper_t<std::string> titlebar{"pixdecor/titlebar"};
     wf::option_wrapper_t<bool> maximized_borders{"pixdecor/maximized_borders"};
+    wf::option_wrapper_t<bool> always_border{"pixdecor/always_border"};
     wf::option_wrapper_t<bool> maximized_shadows{"pixdecor/maximized_shadows"};
     wf::option_wrapper_t<wf::color_t> fg_color{"pixdecor/fg_color"};
     wf::option_wrapper_t<wf::color_t> bg_color{"pixdecor/bg_color"};
@@ -391,6 +392,13 @@ class wayfire_pixdecor : public wf::plugin_interface_t
             }
         });
 
+        always_border.set_callback([=]
+        {
+            for (auto& view : wf::get_core().get_all_views())
+            {
+                view->damage();
+            }
+        });
         fg_color.set_callback([=] { update_colors(); });
         bg_color.set_callback([=] { update_colors(); });
         fg_text_color.set_callback([=] { update_colors(); });

@@ -101,6 +101,7 @@ class pixdecor_rounded_border : public wf::scene::view_2d_transformer_t
     wf::option_wrapper_t<int> border_size{"pixdecor/border_size"};
     wf::option_wrapper_t<int> shadow_radius{"pixdecor/shadow_radius"};
     wf::option_wrapper_t<bool> maximized_borders{"pixdecor/maximized_borders"};
+    wf::option_wrapper_t<bool> always_border{"pixdecor/always_border"};
     wf::option_wrapper_t<bool> maximized_shadows{"pixdecor/maximized_shadows"};
     wf::option_wrapper_t<wf::color_t> fg_color{"pixdecor/fg_color"};
     wf::option_wrapper_t<wf::color_t> bg_color{"pixdecor/bg_color"};
@@ -136,7 +137,16 @@ class pixdecor_rounded_border : public wf::scene::view_2d_transformer_t
         bool fullscreen = toplevel && toplevel->pending_fullscreen();
         bool maximized  = toplevel && (toplevel->pending_tiled_edges() != 0);
         int radius = int(rounded_corner_radius);
-        active_rounded = has_deco &&
+
+        bool csd_eligible = false;
+        if (!has_deco && bool(always_border) && toplevel)
+        {
+            auto vg_check = toplevel->get_geometry();
+            csd_eligible = (vg_check.width >= 100.0 && vg_check.height >= 80.0 &&
+                !toplevel->get_title().empty());
+        }
+
+        active_rounded = (has_deco || csd_eligible) &&
             (std::string(overlay_engine) == "rounded_corners") &&
             (radius > 0) && !fullscreen && (!maximized || bool(maximized_borders));
 
@@ -148,10 +158,17 @@ class pixdecor_rounded_border : public wf::scene::view_2d_transformer_t
         sh_rad = (!maximized || bool(maximized_shadows)) ? int(shadow_radius) : 0;
         auto vg = toplevel->get_geometry();
         double sm = double(sh_rad * 2);
-        win_box.x = vg.x + sm;
-        win_box.y = vg.y + sm;
-        win_box.width  = std::max(1.0, vg.width - 2.0 * sm);
-        win_box.height = std::max(1.0, vg.height - 2.0 * sm);
+        if (has_deco)
+        {
+            win_box.x = vg.x + sm;
+            win_box.y = vg.y + sm;
+            win_box.width  = std::max(1.0, vg.width - 2.0 * sm);
+            win_box.height = std::max(1.0, vg.height - 2.0 * sm);
+        } else
+        {
+            // CSD window: toplevel->get_geometry() is already the visible window frame
+            win_box = vg;
+        }
 
         // Expand draw_box so all 4 sides of win_box have full shadow_radius * 2 room
         double x1 = std::min(double(src_box.x), win_box.x - sm);

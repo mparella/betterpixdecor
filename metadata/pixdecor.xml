@@ -38,6 +38,11 @@
 				<_long>Whether or not to render side and bottom decorations on maximized windows.</_long>
 				<default>false</default>
 			</option>
+			<option name="always_border" type="bool">
+				<_short>Always draw rounded border (including CSD)</_short>
+				<_long>Draw the rounded corner border and shadow on all toplevel windows, including client-side decorated apps without a pixdecor titlebar.</_long>
+				<default>false</default>
+			</option>
 			<option name="maximized_shadows" type="bool">
 				<_short>Draw shadows on maximized windows</_short>
 				<_long>Whether or not to allocate space for shadows on maximized windows.</_long>
